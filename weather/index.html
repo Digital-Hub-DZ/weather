@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طقس الجزائر الساحر 🌸🇩🇿</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 50%, #f48fb1 100%);
+            color: #ad1457;
+            padding: 20px;
+        }
+        
+        .weather-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+            text-align: center;
+            border: 3px solid rgba(248, 187, 208, 0.6);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .weather-card.loading {
+            opacity: 0.7;
+            transform: scale(0.98);
+        }
+        
+        .weather-card::before {
+            content: "🌸🇩🇿✿";
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.04;
+            top: -20px;
+            right: -20px;
+            z-index: 0;
+        }
+        
+        .header {
+            margin-bottom: 25px;
+        }
+        
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(145deg, #ec407a, #ad1457);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .city-select {
+            flex-grow: 1;
+            padding: 15px 20px;
+            border: 3px solid #f48fb1;
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #ad1457;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        
+        .city-select:focus {
+            border-color: #ec407a;
+            box-shadow: 0 0 20px rgba(236, 64, 122, 0.2);
+        }
+        
+        button {
+            padding: 15px 25px;
+            background: linear-gradient(145deg, #ec407a, #ad1457);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(236, 64, 122, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(236, 64, 122, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(236, 64, 122, 0.3);
+            border-radius: 50%;
+            border-top-color: #ec407a;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 8px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .weather-info {
+            margin-top: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .city {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .icon {
+            font-size: 90px;
+            margin: 25px 0;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+        
+        .temp {
+            font-size: 68px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(145deg, #ec407a, #ad1457);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .description {
+            font-size: 20px;
+            text-transform: capitalize;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        
+        .details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 35px;
+            font-size: 15px;
+            gap: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background: rgba(252, 228, 236, 0.6);
+            border-radius: 20px;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .detail-item:hover {
+            transform: translateY(-5px);
+            background: rgba(248, 187, 208, 0.8);
+        }
+        
+        .detail-value {
+            font-weight: 700;
+            font-size: 18px;
+            margin-top: 5px;
+            color: #ad1457;
+        }
+        
+        .error {
+            color: #e57373;
+            font-size: 18px;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(229, 115, 115, 0.1);
+            border-radius: 15px;
+            border-left: 5px solid #e57373;
+        }
+        
+        @media (max-width: 480px) {
+            .weather-card { padding: 30px 25px; margin: 10px; }
+            .temp { font-size: 55px; }
+            .city { font-size: 26px; }
+            .details { flex-direction: column; gap: 10px; }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="weather-card" id="weatherCard">
+        <div class="header">
+            <div class="title">طقس الجزائر 🌸🇩🇿</div>
+        </div>
+        
+        <div class="search-box">
+            <select id="city-select" class="city-select">
+                <option value="">اختر مدينة...</option>
+                <option value="Algiers">الجزائر العاصمة</option>
+                <option value="Oran">وهران</option>
+                <option value="Constantine">قسنطينة</option>
+                <option value="Annaba">عنابة</option>
+                <option value="Batna">باتنة</option>
+                <option value="Blida">بليدة</option>
+                <option value="Setif">سطيف</option>
+                <option value="Djelfa">الجلفة</option>
+                <option value="Sidi Bel Abbes">سيدي بلعباس</option>
+                <option value="Biskra">بسكرة</option>
+                <option value="Tlemcen">تلمسان</option>
+                <option value="Bejaia">بجاية</option>
+                <option value="Mostaganem">مستغانم</option>
+                <option value="Skikda">سكيكدة</option>
+                <option value="Tebessa">تبسة</option>
+                <option value="El Oued">الوادي</option>
+                <option value="Tizi Ouzou">تيزي وزو</option>
+                <option value="Bordj Bou Arreridj">برج بوعريريج</option>
+                <option value="Chlef">الشلف</option>
+                <option value="Laghouat">الاغواط</option>
+            </select>
+            <button id="search-btn">
+                🔍 تحديث
+                <span id="loading-icon" class="loading-icon" style="display: none;"></span>
+            </button>
+        </div>
+        
+        <div class="weather-info">
+            <div class="city" id="city-name">اختر مدينة...</div>
+            <div class="icon" id="weather-icon">🌸</div>
+            <div class="temp" id="temperature">--°C</div>
+            <div class="description" id="weather-description">جاري التحميل...</div>
+        </div>
+        
+        <div class="details">
+            <div class="detail-item">
+                💧 الرطوبة
+                <div class="detail-value" id="humidity">--%</div>
+            </div>
+            <div class="detail-item">
+                💨 الرياح
+                <div class="detail-value" id="wind">-- كم/س</div>
+            </div>
+            <div class="detail-item">
+                ☁️ الغطاء السحابي
+                <div class="detail-value" id="clouds">--%</div>
+            </div>
+        </div>
+        
+        <div id="error-message" class="error" style="display: none;"></div>
+    </div>
+
+    <script>
+        // مفتاح API مجاني من OpenWeatherMap
+        const API_KEY = 'YOUR_API_KEY_HERE'; // ضعي مفتاحك هنا 👈
+        const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
+
+        const citySelect = document.getElementById('city-select');
+        const searchBtn = document.getElementById('search-btn');
+        const loadingIcon = document.getElementById('loading-icon');
+        const weatherCard = document.getElementById('weatherCard');
+        
+        const cityName = document.getElementById('city-name');
+        const weatherIcon = document.getElementById('weather-icon');
+        const temperature = document.getElementById('temperature');
+        const weatherDescription = document.getElementById('weather-description');
+        const humidity = document.getElementById('humidity');
+        const wind = document.getElementById('wind');
+        const clouds = document.getElementById('clouds');
+        const errorMessage = document.getElementById('error-message');
+
+        const weatherIcons = {
+            '01d': '☀️', '01n': '🌙',
+            '02d': '⛅', '02n': '🌤️',
+            '03d': '☁️', '03n': '☁️',
+            '04d': '🌥️', '04n': '🌥️',
+            '09d': '🌦️', '09n': '🌦️',
+            '10d': '🌧️', '10n': '🌧️',
+            '11d': '⛈️', '11n': '⛈️',
+            '13d': '❄️', '13n': '❄️',
+            '50d': '🌫️', '50n': '🌫️'
+        };
+
+        async function fetchWeather(city) {
+            if (!API_KEY || API_KEY === 'YOUR_API_KEY_HERE') {
+                showDemoData(city);
+                return;
+            }
+
+            try {
+                weatherCard.classList.add('loading');
+                loadingIcon.style.display = 'inline-block';
+                searchBtn.disabled = true;
+                errorMessage.style.display = 'none';
+
+                const geoUrl = `http://api.openweathermap.org/geo/1.0/direct?q=${city},DZ&limit=1&appid=${API_KEY}`;
+                const geoResponse = await fetch(geoUrl);
+                
+                if (!geoResponse.ok || !geoResponse) {
+                    throw new Error('خطأ في البحث');
+                }
+                
+                const geoData = await geoResponse.json();
+                if (geoData.length === 0) {
+                    throw new Error('مدينة غير موجودة في الجزائر');
+                }
+
+                const { lat, lon } = geoData[0];
+                const weatherUrl = `${API_URL}?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&lang=ar`;
+                const response = await fetch(weatherUrl);
+                
+                if (!response.ok) {
+                    throw new Error('خطأ في جلب الطقس');
+                }
+                
+                const data = await response.json();
+                updateWeatherUI(data);
+                
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                weatherCard.classList.remove('loading');
+                loadingIcon.style.display = 'none';
+                searchBtn.disabled = false;
+            }
+        }
+
+        function updateWeatherUI(data) {
+            cityName.textContent = data.name;
+            temperature.textContent = `${Math.round(data.main.temp)}°C`;
+            weatherDescription.textContent = data.weather[0].description;
+            humidity.textContent = `${data.main.humidity}%`;
+            wind.textContent = `${Math.round(data.wind.speed)} كم/س`;
+            clouds.textContent = `${data.clouds.all}%`;
+
+            const iconCode = data.weather[0].icon;
+            weatherIcon.textContent = weatherIcons[iconCode] || '🌸';
+
+            if (iconCode.includes('n')) {
+                document.body.classList.add('night-mode');
+            } else {
+                document.body.classList.remove('night-mode');
+            }
+        }
+
+        function showDemoData(cityName) {
+            // بيانات تجريبية للعرض
+            const demoData = {
+                name: cityName,
+                main: { temp: 24 + Math.floor(Math.random() * 15), humidity: 40 + Math.floor(Math.random() * 30) },
+                wind: { speed: 5 + Math.floor(Math.random() * 10) },
+                clouds: { all: 20 + Math.floor(Math.random() * 60) },
+                weather: [{ 
+                    main: ['Clear', 'Clouds', 'Rain'][Math.floor(Math.random() * 3)], 
+                    description: 'طقس جميل 🌸', 
+                    icon: ['01d', '03d', '10d'][Math.floor(Math.random() * 3)]
+                }]
+            };
+            updateWeatherUI(demoData);
+        }
+
+        function showError(message) {
+            errorMessage.textContent = `❌ ${message}`;
+            errorMessage.style.display = 'block';
+            weatherIcon.textContent = '😢';
+        }
+
+        // الأحداث
+        searchBtn.addEventListener('click', () => {
+            const city = citySelect.value;
+            if (city) {
+                fetchWeather(city);
+            }
+        });
+
+        citySelect.addEventListener('change', () => {
+            const city = citySelect.value;
+            if (city) {
+                fetchWeather(city);
+            }
+        });
+
+        // تحميل افتراضي للجزائر العاصمة
+        setTimeout(() => {
+            citySelect.value = 'Algiers';
+            fetchWeather('Algiers');
+        }, 500);
+    </script>
+</body>
+</html>
